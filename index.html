@@ -65,6 +65,43 @@
   .subchip input{width:auto;margin:0}
   .subchip.on{border-color:var(--accent);background:#eaf1ff;color:var(--accent)}
   .sopick td,.sopick th{vertical-align:middle}
+  /* Custom WO editor (27 Nov 2026) */
+  .stockchip{margin-left:6px}
+  #woSub-create .woOrdCard{border-radius:16px}
+  #woSub-create .woOrdCard .grid.g4{gap:12px 16px}
+  #woSub-create .woOrdCard label.f{font-size:11.5px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
+  #woSub-create[data-type="custom"] .woOrdCard,#woSub-create[data-type="custom"] .pbox{border:1px solid rgba(47,109,246,.22);border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(242,246,255,.92));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 34px -10px rgba(23,52,120,.28),0 3px 8px rgba(23,52,120,.08)}
+  #woSub-create[data-type="custom"] .pbox>.ph{background:transparent;border-bottom:1px solid rgba(47,109,246,.12);padding:12px 18px}
+  #woSub-create[data-type="custom"] .pbox>.pb{padding:16px 18px 18px}
+  .ce-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+  .ce-f{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px}
+  .ce-f>label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .ce-f select,.ce-f input{margin:0;height:36px}
+  .ce-size{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:6px}
+  .ce-size span{text-align:center;color:var(--muted);font-weight:700}
+  .ce-lhead{display:flex;align-items:center;gap:8px;margin:18px 0 8px;padding-top:14px;border-top:1px solid rgba(47,109,246,.12)}
+  .ce-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,300px) 130px 26px;gap:8px;align-items:center;margin-bottom:6px}
+  .ce-grid.rec .ce-row{grid-template-columns:minmax(0,280px) minmax(0,300px) 110px 130px 26px}
+  .ce-grid:not(.rec) .ce-recc{display:none}
+  .ce-row select,.ce-row input{margin:0;height:34px;padding:5px 8px;font-size:13px;min-width:0}
+  .ce-row.ce-h{margin-bottom:4px} .ce-row.ce-h>div{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .ce-row.ce-h .num{text-align:right}
+  .ce-meas{display:flex;gap:6px;min-width:0} .ce-meas select{flex:1} .ce-meas input{width:76px;flex:none}
+  .ce-recc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-right:4px}
+  .ce-act{text-align:right;font-variant-numeric:tabular-nums}
+  .ce-act.ok{border-color:#12a670;box-shadow:0 0 0 2px rgba(18,166,112,.15)}
+  .ce-act.over{border-color:#e08a00;box-shadow:0 0 0 2px rgba(224,138,0,.15)}
+  .ce-act.short{border-color:#d92d20;box-shadow:0 0 0 2px rgba(217,45,32,.15)}
+  .ce-x{width:26px;height:26px;border:none;background:transparent;color:#98a2b3;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;padding:0}
+  .ce-x:hover{background:#fdecea;color:var(--danger)}
+  @media(max-width:820px){.ce-top{grid-template-columns:1fr}
+    .ce-row,.ce-grid.rec .ce-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 26px}
+    .ce-row>.ce-matc{grid-column:1/4;grid-row:1}.ce-row>.ce-measc{grid-column:1/4;grid-row:2}
+    .ce-row>.ce-recc{grid-column:1;grid-row:3;text-align:left}.ce-row>div:nth-child(4){grid-column:2;grid-row:3}.ce-row>.ce-x{grid-column:3;grid-row:3}
+    .ce-grid:not(.rec) .ce-row>div:nth-child(4){grid-column:1/3}
+    .ce-row{padding:8px 0;border-bottom:1px dashed var(--line)} .ce-row.ce-h{display:none}}
   /* Work-order log */
   .logHead{display:flex;align-items:flex-end;gap:12px;margin:2px 0 14px}
   .logTitle{font-size:20px;font-weight:800;letter-spacing:2px}
@@ -344,10 +381,10 @@
       <div id="woSOPage" style="display:none"></div>
       <div id="woFormWrap" style="display:none">
       <div class="woHead"><div class="woHeadLine"></div><div><div class="woHeadT" id="woHeadT">SIMPLE WO</div><div class="woHeadS" id="woHeadS"></div></div><div class="woHeadLine"></div></div>
-      <div class="card">
+      <div class="card woOrdCard">
         <div class="row" style="align-items:flex-start"><b style="margin-top:3px">Order details</b><span class="chip" id="woNumChip">WO #: —</span><span class="chip" id="woDateChip"></span><div class="spacer"></div>
           <div id="woSubPanel"></div>
-          <input type="checkbox" id="woForStock" style="display:none" onchange="woStockToggle()"></div>
+          <label class="subchip stockchip" id="woStockChip" title="Finished pieces go to the Stock tab"><input type="checkbox" id="woForStock" onchange="woStockToggle()">🏬 For stock</label></div>
         <div class="banner info" id="woStockNote" style="margin-top:10px">This work order makes mattresses <b>for stock</b> — no customer. When finished, production marks them <b>🏬 Ready → stock</b> and they appear in the <b>Stock</b> tab, from where a packing slip can be made in a client's name.</div>
         <div class="grid g4" id="woCustGrid" style="margin-top:12px">
           <div><label class="f">Customer name</label><input id="woCust" list="dlCust" autocomplete="off" placeholder="type 3 letters…" oninput="renderWOSOPanel()" onchange="woCustPicked()"></div>
@@ -1699,7 +1736,7 @@ function initCreateWO(){
     document.getElementById('woNumChip').textContent='WO #: '+woRef(DB.woSeq)+' (auto)';}
   if(!WOITEMS.length){WOITEMS=[newWOItem()];WOI=0;}
   const ed=document.getElementById('woEditor');
-  if(!document.getElementById('woItemsBox').contains(ed))renderWOItems();
+  if(WO_TYPE==='custom'?!document.querySelector('#woItemsBox .ce'):!document.getElementById('woItemsBox').contains(ed))renderWOItems();
   if(!WO_PANEL_INIT){WO_PANEL_INIT=true;renderWOSOPanel();}
   applyWOTypeUI();
 }
@@ -1714,8 +1751,8 @@ const WO_TYPES={simple:{t:'SIMPLE WO',s:'Plain work order — materials come fro
 const WO_TYPE_LBL={simple:'Simple',stock:'Stock',so:'SO',custom:'Custom'};
 function woTypeOf(o){if(!o)return 'simple'; if(o.woType)return o.woType; if(o.forStock)return 'stock';
   const its=woItems(o); if(o.soId||its.some(i=>i.soId))return 'so'; if(its.some(i=>i.custom))return 'custom'; return 'simple';}
-function newWOItem(){const b=blankWOItem(); if(WO_TYPE==='custom'){b.custom=true;b.custLayers=[{mat:(DB.materials[0]||{}).id,rule:'foam_rem'}];} return b;}
-function isBlankItem(it){return !it.prodId&&!it.L&&!it.soId&&!(it.custom&&(it.custName||'').trim());}
+function newWOItem(){const b=blankWOItem(); if(WO_TYPE==='custom'){b.custom=true;b.custBrand='';b.custRef='';b.custLayers=[];b.act=[];} return b;}
+function isBlankItem(it){return !it.prodId&&!it.L&&!it.soId&&!(it.custom&&((it.custName||'').trim()||(it.custLayers||[]).length));}
 function woFormDirty(){return WOITEMS.some(it=>!isBlankItem(it))||['woCust','woCity','woAgent'].some(id=>(document.getElementById(id)||{}).value);}
 function pickWOType(t){
   if(editingWO){if(!confirm('Leave the work order you are editing without saving?'))return; editingWO=null;}
@@ -1742,7 +1779,8 @@ function applyWOTypeUI(){
   const T=WO_TYPES[t||'simple'], ex=editingWO&&woById(editingWO);
   document.getElementById('woHeadT').textContent=editingWO?`EDITING WO #${ex?ex.num:''}`:T.t;
   document.getElementById('woHeadS').textContent=editingWO?`${WO_TYPE_LBL[t||'simple']} work order · saved changes are logged`:T.s;
-  const fs=document.getElementById('woForStock'); if(fs){fs.checked=t==='stock'; woStockToggle();}
+  const fs=document.getElementById('woForStock'); if(fs){if(t==='stock')fs.checked=true; else if(t==='so'||!t)fs.checked=false; woStockToggle();}
+  {const sc=document.getElementById('woStockChip'); if(sc)sc.style.display=(t==='simple'||t==='custom')?'':'none';}
   const cg=document.getElementById('woCustGrid'); if(cg)cg.style.display=t==='stock'?'none':'';
   const c=document.getElementById('woCust'); if(c){c.readOnly=t==='so'; c.title=t==='so'?'Comes from the sales order':'';}
   const p=document.getElementById('woSOPanel'); if(p)p.style.display='none';
@@ -1751,6 +1789,7 @@ function applyWOTypeUI(){
 // ingredient substitution: one tick per product, top right of the form
 function renderSubPanel(){
   const b=document.getElementById('woSubPanel'); if(!b)return;
+  if(WO_TYPE==='custom'){b.innerHTML='';return;}
   const cur=document.getElementById('woAllowSub'), n=WOITEMS.length;
   b.innerHTML=`<div class="subpanel"><span class="t">🔧 Ingredient substitution</span>${WOITEMS.map((it,k)=>{
     const p=itemProd(it), on=k===WOI&&cur?!!cur.checked:!!it.allowSub;
@@ -2013,7 +2052,7 @@ function renderCalc(){
           <span class="chip" style="margin-left:8px">${l.unit}</span>
         </div>
       </div>${specBox}${body}</div>`;
-  }).join('')+`<div class="hint">Recommended = BOM calculation × quantity (set by you). Actual = the sheets Shiva actually used. Contingent = Actual − Recommended (green = exact match, orange = extra used, red = short).</div>`;
+  }).join('');
 }
 // ---- live totals without rebuilding inputs (keeps focus) ----
 function refreshTotals(){
@@ -2044,6 +2083,72 @@ function addSheet(i){const line=computeBOM(curProd,readDims()).lines[i];
   WOACT[i].rows.push({mat,l:'',w:'',t:'',qty:1});renderCalc();}
 function delSheet(i,j){WOACT[i].rows.splice(j,1);renderCalc();}
 
+
+/* ---- Custom WO editor (27 Nov 2026) ----
+   Brand + Model (optional) copy a BOM's layers as a starting point; the user enters actual usage per layer.
+   With no model picked the layers are built from scratch and no recommended figures are shown. */
+const CE_RULE={foam:'CFT — fixed thickness',foam_rem:'CFT — remaining height',fab_top:'Metre — top fabric',fab_bottom:'Metre — bottom fabric',
+  fab_border:'Metre — border fabric',spring:'Pieces per mattress',area_rate:'Rate × area (sqft)',fixed:'Fixed qty per mattress'};
+const CE_PAR={foam:['thickness','thk (in)','0.5'],spring:['count','qty','0.1'],fixed:['count','qty','0.1'],area_rate:['rate','rate','0.001']};
+function ceItem(){return WOITEMS[WOI];}
+function ceHasRec(it){return !!(it&&it.custRef&&DB.products.find(p=>p.id===it.custRef));}
+function renderCE(){
+  const slot=document.getElementById('woEditSlot'), it=ceItem(); if(!slot||!it)return;
+  it.custLayers=it.custLayers||[]; it.act=it.act||[];
+  const brands=uniq(DB.products.map(p=>p.brand)), models=it.custBrand?DB.products.filter(p=>p.brand===it.custBrand):[], rec=ceHasRec(it);
+  const r=computeBOM(itemProd(it),itemDims(it));
+  const rows=it.custLayers.map((l,i)=>{const par=CE_PAR[l.rule], a=actualLine(i,it.act), unit=(r.lines[i]||{}).unit||'';
+    return `<div class="ce-row">
+      <div class="ce-matc"><select onchange="ceLayer(${i},'mat',this.value)"><option value="">— material —</option>${DB.materials.map(m=>`<option value="${m.id}" ${m.id===l.mat?'selected':''}>${escH(m.name)}</option>`).join('')}</select></div>
+      <div class="ce-measc"><div class="ce-meas"><select onchange="ceLayer(${i},'rule',this.value)">${Object.keys(RULES).map(k=>`<option value="${k}" ${k===l.rule?'selected':''} title="${escH(RULES[k].label)}">${CE_RULE[k]||RULES[k].label}</option>`).join('')}</select>
+        ${par?`<input type="number" step="${par[2]}" placeholder="${par[1]}" value="${l[par[0]]??''}" oninput="ceParam(${i},'${par[0]}',this.value)">`:''}</div></div>
+      <div class="ce-recc" id="ceRec_${i}"></div>
+      <div><input class="ce-act" id="ceAct_${i}" type="number" step="0.001" value="${a.entered?+a.val.toFixed(3):''}" oninput="ceAct(${i},this.value)"></div>
+      <button class="ce-x" title="Remove this layer" onclick="ceDel(${i})">✕</button></div>`;}).join('');
+  slot.innerHTML=`<div class="ce">
+    <div class="ce-top">
+      <div class="ce-f"><label>Brand</label><select onchange="ceBrand(this.value)"><option value="">— none —</option>${brands.map(b=>`<option ${b===it.custBrand?'selected':''}>${escH(b)}</option>`).join('')}</select></div>
+      <div class="ce-f"><label>Model</label><select onchange="ceModel(this.value)" ${it.custBrand?'':'disabled'}><option value="">— none (build from scratch) —</option>${models.map(p=>`<option value="${p.id}" ${p.id===it.custRef?'selected':''}>${escH(p.name)}</option>`).join('')}</select></div>
+      <div class="ce-f"><label>Quantity</label><input type="number" min="1" value="${escH(it.Q===''||it.Q==null?1:it.Q)}" oninput="ceDim('Q',this.value)"></div>
+      <div class="ce-f"><label>Size (in)</label><div class="ce-size"><input type="number" placeholder="Length" value="${escH(it.L??'')}" oninput="ceDim('L',this.value)"><span>×</span><input type="number" placeholder="Breadth" value="${escH(it.W??'')}" oninput="ceDim('W',this.value)"><span>×</span><input type="number" placeholder="Height" value="${escH(it.H??'')}" oninput="ceDim('H',this.value)"></div></div>
+    </div>
+    <div class="banner" id="ceErr" style="margin-top:10px"></div>
+    <div class="ce-lhead"><b>Layers</b><div class="spacer"></div><button class="btn sm" onclick="ceAddLayer()">+ Add layer</button></div>
+    <div class="ce-grid ${rec?'rec':''}">
+      ${rows?`<div class="ce-row ce-h"><div>Material</div><div>Measure</div><div class="ce-recc num">Recommended</div><div class="num">Actual usage</div><div></div></div>`+rows
+        :`<p class="muted small">${rec?'':'No layers yet — pick a model above to start from its BOM, or click + Add layer.'}</p>`}
+    </div></div>`;
+  ceRefresh();
+}
+function ceRefresh(){
+  const it=ceItem(); if(!it||WO_TYPE!=='custom')return;
+  const r=computeBOM(itemProd(it),itemDims(it)), rec=ceHasRec(it);
+  r.lines.forEach((l,i)=>{const e=document.getElementById('ceRec_'+i); if(e)e.textContent=rec&&itemDims(it).L?fmt(l.total,3):'—';
+    const inp=document.getElementById('ceAct_'+i); if(!inp)return; const a=actualLine(i,it.act);
+    inp.classList.remove('ok','over','short'); inp.title='';
+    if(rec&&a.entered&&itemDims(it).L){const c=a.val-l.total; inp.classList.add(Math.abs(c)<1e-6?'ok':c>0?'over':'short');
+      inp.title='Contingent '+(c>0?'+':'')+fmt(c,3)+' '+l.unit;}});
+  const eb=document.getElementById('ceErr'); if(eb){const show=(it.L||it.W||it.H)&&r.errors.length;
+    eb.className=show?'banner err':'banner'; eb.innerHTML=show?'⚠ '+escH(r.errors.join(' ')):'';}
+}
+function ceBrand(b){const it=ceItem(); it.custBrand=b;
+  const p=DB.products.find(x=>x.id===it.custRef); if(!p||p.brand!==b){it.custRef='';it.custName='';}
+  renderCE();}
+function ceModel(id){const it=ceItem(), p=DB.products.find(x=>x.id===id);
+  if(!p){it.custRef='';it.custName='';renderCE();return;}
+  if(it.custLayers.length&&!confirm(`Replace the layers below with the BOM of ${p.name}?`)){renderCE();return;}
+  it.custRef=p.id; it.custName=p.name; it.custBrand=p.brand; it.custBW=p.borderWidth||82;
+  it.custLayers=p.layers.map(l=>{const c={mat:l.mat,rule:l.rule}; ['thickness','count','rate'].forEach(k=>{if(l[k]!=null&&l[k]!=='')c[k]=l[k];}); return c;});
+  it.act=it.custLayers.map(()=>({type:'val',value:''}));
+  renderCE(); toast(`${p.name} BOM loaded — enter the actual usage`,'info',1800);}
+function ceDim(k,v){const it=ceItem(); it[k]=v; ceRefresh();}
+function ceLayer(i,k,v){const it=ceItem(), l=it.custLayers[i]; l[k]=v;
+  if(k==='rule'){['thickness','count','rate'].forEach(x=>{if(!CE_PAR[v]||CE_PAR[v][0]!==x)delete l[x];});}
+  renderCE();}
+function ceParam(i,k,v){ceItem().custLayers[i][k]=v===''?'':+v; ceRefresh();}
+function ceAct(i,v){const it=ceItem(), old=it.act[i]||{}; it.act[i]={type:'val',value:v}; if(old.spec)it.act[i].spec=old.spec; ceRefresh();}
+function ceAddLayer(){const it=ceItem(); it.custLayers.push({mat:'',rule:'foam',thickness:''}); it.act[it.custLayers.length-1]={type:'val',value:''}; renderCE();}
+function ceDel(i){const it=ceItem(); it.custLayers.splice(i,1); it.act.splice(i,1); renderCE();}
 /* ---- one work order = one or more products; each product has its own size, qty and BOM ---- */
 let WOITEMS=[], WOI=0, WO_PANEL_INIT=false;
 function blankWOItem(){return {brand:'',prodId:'',custom:false,custLayers:[],custName:'',custBrand:'Napcat',custBW:82,L:'',W:'',H:'',Q:1,act:[],allowSub:false};}
@@ -2054,6 +2159,7 @@ function itemProd(it){
 }
 function itemDims(it){return {L:+it.L||0,W:+it.W||0,H:+it.H||0,Q:+it.Q||0};}
 function stashWOItem(){
+  if(WO_TYPE==='custom')return; // the custom editor writes straight into the item
   const it=WOITEMS[WOI]; if(!it)return;
   const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
   Object.assign(it,{brand:g('woBrand'),prodId:WOCUSTOM?'':g('woModel'),custom:!!WOCUSTOM,custLayers:WOCUSTLAYERS,
@@ -2103,6 +2209,8 @@ function renderWOItems(){
   const n=WOITEMS.length;
   document.getElementById('woItemsBox').innerHTML=WOITEMS.map((it,i)=>{
     const rm=n>1?`<button class="btn danger ghost sm" onclick="woRemoveItem(${i})">✕ Remove</button>`:'';
+    if(i===WOI&&WO_TYPE==='custom')return `<div class="pbox active" id="wobox_${i}"><div class="ph"><span class="pnum">Product ${i+1}</span><div class="spacer"></div>${rm}</div>
+      <div class="pb"><div id="woEditSlot"></div></div></div>`;
     if(i===WOI)return `<div class="pbox active" id="wobox_${i}"><div class="ph"><span class="pnum">Product ${i+1}${n>1?' of '+n:''}</span><b id="woActHead">${escH(woItemTitle(it))}</b>${woItemSOChip(it)}<div class="spacer"></div><span class="tag">editing</span>${rm}</div>
       <div class="pb">${woItemSONote(it)}<div id="woEditSlot"></div></div></div>`;
     const prod=itemProd(it); let body='<p class="muted small">Not filled yet — click Edit.</p>';
@@ -2113,6 +2221,7 @@ function renderWOItems(){
     return `<div class="pbox" id="wobox_${i}"><div class="ph"><span class="pnum">Product ${i+1} of ${n}</span><b>${escH(woItemTitle(it))}</b>${woItemSOChip(it)}<div class="spacer"></div>
       <button class="btn sm" onclick="woEditItem(${i})">✎ Edit</button>${rm}</div><div class="pb">${body}</div></div>`;
   }).join('');
+  if(WO_TYPE==='custom'){renderCE();return;}
   document.getElementById('woEditSlot').appendChild(ed);
   loadWOItem(WOI);
 }
@@ -2135,6 +2244,7 @@ function buildItemRecord(it){
     custLayers:it.custom?JSON.parse(JSON.stringify(prod.layers)):undefined,borderWidth:prod.borderWidth,
     ...res.dims,lines:res.lines,subs:orderSubs(res.lines),act:JSON.parse(JSON.stringify(it.act||[]))};
   if(it.soId){rec.soId=it.soId;rec.soLine=it.soLine;rec.soNo=it.soNo;}
+  if(it.custom&&it.custRef)rec.custRef=it.custRef;
   return {rec,errors:res.errors};
 }
 function woMirror(o){
@@ -2168,11 +2278,12 @@ function formToOrder(){
     const prod=itemProd(it);
     if(!prod){errors.push(tag+'select a brand and model, or tick Custom product and add layers.');return;}
     if(it.custom){if(!(prod.layers&&prod.layers.length))errors.push(tag+'add at least one layer to the custom BOM.');
-      if(!(it.custName||'').trim())errors.push(tag+'enter a custom name / reference.');}
+      if(WO_TYPE==='custom'){if(prod.layers.some(l=>!matById(l.mat)))errors.push(tag+'pick the material for every layer.');}
+      else if(!(it.custName||'').trim())errors.push(tag+'enter a custom name / reference.');}
     const {rec,errors:e}=buildItemRecord(it); e.forEach(x=>errors.push(tag+x)); items.push(rec);
   });
   const forStock=!!(document.getElementById('woForStock')||{}).checked;
-  const o={cust:forStock?'STOCK':val('woCust'),city:val('woCity'),agent:val('woAgent'),delivery:val('woDelivery'),items,forStock};
+  const o={cust:forStock?(WO_TYPE==='stock'?'STOCK':val('woCust')||'STOCK'):val('woCust'),city:val('woCity'),agent:val('woAgent'),delivery:val('woDelivery'),items,forStock};
   if(items.length===WOITEMS.length&&items.length)woMirror(o);
   return {errors,o};
 }
@@ -2194,6 +2305,7 @@ function saveWO(){
     for(const x of pk){const ni=WOITEMS.findIndex(w=>w._orig===x.k), nr=o.items[ni];
       if(ni!==x.k||!nr||normName(nr.model)!==normName(x.it.model)){alert(`Product ${x.k+1} (${x.it.model}) is already on a packing slip, so it can't be removed, moved or changed to another model.\nDelete or edit the packing slip first.`);return;}
       if((+nr.Q||0)<x.packed){alert(`Product ${x.k+1} (${x.it.model}): ${x.packed} already packed, so the quantity can't be less than ${x.packed}.`);return;}}
+    if(!ex.forStock&&o.forStock&&woItems(ex).some((x,k)=>woItemPacked(ex,k)>0)){alert('This work order is already on a packing slip, so it can\'t be changed to a stock work order.');return;}
     if(ex.forStock&&!o.forStock&&woReady(ex)>0){alert('Pieces of this stock work order are already in stock, so it can\'t be changed to a customer order.');return;}
     ['soId','soNo','soLine','productId','custLayers'].forEach(k=>delete ex[k]);
     Object.assign(ex,o); logEdit(ex);
@@ -2211,7 +2323,7 @@ function saveWO(){
 function resetWOForm(keepType){
   editingWO=null; curProd=null; if(!keepType){WO_TYPE=null; SOP={cust:'',picked:new Set()};}
   ['woCust','woCity','woAgent','woDelivery'].forEach(id=>document.getElementById(id).value='');
-  const fs=document.getElementById('woForStock'); if(fs){fs.checked=false;woStockToggle();}
+  const fs=document.getElementById('woForStock'); if(fs){fs.checked=['simple','custom','stock'].includes(WO_TYPE);woStockToggle();}
   WOCUSTOM=false; WOCUSTLAYERS=[]; WOACT=[];
   WOITEMS=[newWOItem()]; WOI=0;
   renderWOItems(); renderWOSOPanel(); initCreateWO();
@@ -2226,7 +2338,8 @@ function editWO(id){
   WOITEMS=woItems(o).map((it,k)=>{
     const p=it.custom?null:(DB.products.find(x=>x.id===it.productId)||DB.products.find(x=>x.brand===it.brand&&x.name===it.model));
     return {brand:it.brand,prodId:p?p.id:'',custom:!!it.custom,custLayers:JSON.parse(JSON.stringify(it.custLayers||[])),
-      custName:it.custom?it.model:'',custBrand:it.brand||'Napcat',custBW:it.borderWidth||82,L:it.L,W:it.W,H:it.H,Q:it.Q,
+      custName:it.custom?it.model:'',custBrand:it.custom&&it.brand==='Custom'?'':(it.brand||'Napcat'),custBW:it.borderWidth||82,
+      custRef:it.custom?(it.custRef||(DB.products.find(x=>x.brand===it.brand&&x.name===it.model)||{}).id||''):'',L:it.L,W:it.W,H:it.H,Q:it.Q,
       act:it.act?JSON.parse(JSON.stringify(it.act)):[],allowSub:!!(it.subs&&it.subs.length),soId:it.soId,soLine:it.soLine,soNo:it.soNo,_orig:k};});
   WOI=0;
   showWO('create');
@@ -2346,7 +2459,7 @@ function renderWOAll(){
         `<button class="btn" onclick='docPDF("wo",${JSON.stringify(o.id)})'>⬇ Download WO PDF</button>`,
         isAdmin()?`<button class="btn danger" onclick='delWO(${JSON.stringify(o.id)})'>✕ Delete</button>`:''].filter(Boolean).join('');
       return `<tr><td class="${!d&&!woLegacyClosed(o)?'noTally':''}" title="${!d&&!woLegacyClosed(o)?'Tally WO not uploaded yet':''}"><b>${escH(o.num)}</b>${o.edited?' <span class="pill low" title="Edited">E</span>':''}</td>
-        <td>${dmy(o.date)}</td><td class="ell" title="${escH(o.cust||'')}">${o.forStock?'<span class="muted">— stock —</span>':escH(o.cust||'-')}</td><td class="ell" title="${escH(o.city||'')}">${escH(o.city||'-')}</td>
+        <td>${dmy(o.date)}</td><td class="ell" title="${escH(o.forStock&&o.cust==='STOCK'?'':o.cust||'')}">${o.forStock?(o.cust&&o.cust!=='STOCK'?escH(o.cust)+' <span class="tag">🏬 stock</span>':'<span class="muted">— stock —</span>'):escH(o.cust||'-')}</td><td class="ell" title="${escH(o.city||'')}">${escH(o.city||'-')}</td>
         <td class="ell" title="${escH(vs.map(v=>`${v.brand} ${v.model} ×${v.q}`).join('\n'))}"><span class="vcount" title="${vs.length} product variant(s)">${vs.length}</span>${escH(woVariantText(o))}</td>
         <td><span class="tpill tp-${t}">${WO_TYPE_LBL[t]}</span></td>
         <td><span class="ast ${st.c}${done?' pop':''}" title="${escH(st.tip||'')}" ${d&&d.check?`style="cursor:pointer" onclick='showCheck(${JSON.stringify(d.id)})'`:''}>${st.t}</span></td>
@@ -4961,9 +5074,10 @@ function commitStockReady(woId){
   o.stockIn=o.stockIn||[]; add.forEach(x=>{o.stockIn.push({it:x.k,qty:x.q,date:d,by:CURRENT_USER.name,at:nowISO()});n+=x.q;});
   save(); closeModal(); renderProduction(); toast(`${n} pcs of ${o.num} moved to stock`);
 }
-function woStockToggle(){const on=!!(document.getElementById('woForStock')||{}).checked;
-  const c=document.getElementById('woCust'); if(c){c.disabled=on; if(on)c.value=''; c.placeholder=on?'STOCK (no customer)':'type 3 letters…';}
-  const n=document.getElementById('woStockNote'); if(n)n.style.display=on?'block':'none';
+function woStockToggle(){const on=!!(document.getElementById('woForStock')||{}).checked, hard=on&&WO_TYPE==='stock';
+  const c=document.getElementById('woCust'); if(c){c.disabled=hard; if(hard)c.value=''; c.placeholder=hard?'STOCK (no customer)':on?'optional — for reference':'type 3 letters…';}
+  {const sc=document.getElementById('woStockChip'); if(sc)sc.classList.toggle('on',on);}
+  const n=document.getElementById('woStockNote'); if(n)n.style.display=hard?'block':'none';
   const sp=document.getElementById('woSOPanel'); if(sp)sp.style.display=on?'none':'';}
 
 /* ==================== PACKING SLIPS (Oct 2026) ====================
