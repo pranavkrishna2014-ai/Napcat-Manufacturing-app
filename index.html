@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Manufacturing System</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -235,6 +235,46 @@
   .toast{background:#12a670;color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:auto;white-space:pre-line;text-align:center}
   .toast.show{opacity:1;transform:none} .toast.err{background:#d92d20} .toast.info{background:#2f6df6}
   @media print{#toastBox{display:none!important}}
+
+  /* ===== 1 Dec 2026: phones — no sideways movement, no zoom on typing, popups scroll on their own ===== */
+  html,body{max-width:100%;overflow-x:hidden}
+  @supports(overflow:clip){html,body{overflow-x:clip}}
+  html.mOpen,html.mOpen body{overflow:hidden}
+  #modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #modalBody{max-width:min(720px,100%);overflow-x:auto;overscroll-behavior-x:contain}
+  #modalBody table{max-width:100%}
+  #acBox{position:fixed;z-index:400;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(16,24,40,.18);overflow-y:auto;padding:4px;overscroll-behavior:contain}
+  #acBox .acRow{display:flex;flex-direction:column;gap:1px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1.25}
+  #acBox .acRow small{color:var(--muted);font-size:11.5px}
+  #acBox .acRow:hover,#acBox .acRow.on{background:#eef3fe}
+  #acBox .acRow b{color:var(--accent)}
+  table.oneline td:has(> .moreWrap:only-child){justify-content:flex-end}
+  @media(max-width:820px){
+    input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important}
+    #modal{padding:10px 6px !important}
+    #modalBody{padding:14px 12px}
+    .seg{flex-wrap:wrap}
+    body .wo-sheet .h{padding:10px 12px}body .wo-sheet .h .t{font-size:16px}
+    body .wo-sheet .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    body .wo-sheet .meta>div{border-right:none;border-bottom:1px solid var(--line);padding:7px 12px}
+    body .wo-sheet .meta>div:nth-child(odd){border-right:1px solid var(--line) !important}
+    body .wo-sheet .meta>div div{padding:0;border:none}
+    body .wo-sheet .meta .val{overflow-wrap:anywhere;font-size:14px}
+    body .wo-sheet h4{padding:8px 12px}
+    body .wo-sheet table th,body .wo-sheet table td{padding:6px 6px;font-size:12px}
+    body .wo-sheet table th:nth-child(2),body .wo-sheet table td:nth-child(2),body .wo-sheet table th:nth-child(6),body .wo-sheet table td:nth-child(6){display:none}
+    body .wo-sheet table td .u{display:inline;color:var(--muted);font-size:10.5px;margin-left:2px}
+    .ps2tab .mhide{display:none}
+    .ps2h{padding:10px}
+    .ps2logo img{height:44px}
+  }
+  .wo-sheet table td .u{display:none}
+  @media(max-width:640px){
+    .moreMenu{max-width:calc(100vw - 30px)}
+    .sov-top .btn.sm{padding:6px 9px}
+    .logTitle{font-size:20px}
+    table.oneline td[data-label="Type No"],table.oneline td[data-label="WO Date"],table.oneline td[data-label="Invoice"],table.oneline td[data-label="Valid till"]{display:none}
+  }
   /* ===== 29 Nov 2026: Sales Order v2, SO LOG, Packing Slip v2 ===== */
   .moreMenu{min-width:168px;max-width:240px;padding:4px}
   .moreMenu .btn{padding:6px 9px !important;font-size:12px;font-weight:600;color:var(--txt)}
@@ -504,9 +544,9 @@
           <label class="subchip stockchip" id="woStockChip" title="Finished pieces go to the Stock tab"><input type="checkbox" id="woForStock" onchange="woStockToggle()">🏬 For stock</label></div>
         <div class="banner info" id="woStockNote" style="margin-top:10px">This work order makes mattresses <b>for stock</b> — no customer. When finished, production marks them <b>🏬 Ready → stock</b> and they appear in the <b>Stock</b> tab, from where a packing slip can be made in a client's name.</div>
         <div class="grid g4" id="woCustGrid" style="margin-top:12px">
-          <div><label class="f">Customer name</label><input id="woCust" list="dlCust" autocomplete="off" placeholder="type 3 letters…" oninput="renderWOSOPanel()" onchange="woCustPicked()"></div>
-          <div><label class="f">City of delivery</label><input id="woCity" list="dlCity" autocomplete="off" placeholder="type 3 letters…"></div>
-          <div><label class="f">Agent name</label><input id="woAgent" list="dlAgent" autocomplete="off" placeholder="type 3 letters…"></div>
+          <div><label class="f">Customer name</label><input id="woCust" list="dlCust" autocomplete="off" placeholder="type 2 letters…" oninput="renderWOSOPanel()" onchange="woCustPicked()"></div>
+          <div><label class="f">City of delivery</label><input id="woCity" list="dlCity" autocomplete="off" placeholder="type 2 letters…" onfocus="fillCities()"></div>
+          <div><label class="f">Agent name</label><input id="woAgent" list="dlAgent" autocomplete="off" placeholder="type 2 letters…"></div>
           <div><label class="f">Delivery (days)</label><input id="woDelivery" placeholder="5 DAYS"></div>
         </div>
         <datalist id="dlCust"></datalist><datalist id="dlCity"></datalist><datalist id="dlAgent"></datalist>
@@ -2558,6 +2598,8 @@ function noMatch(no,q){q=String(q||'').trim().toLowerCase().replace(/\s+/g,'');i
 function nameMatch(name,q){q=String(q||'').trim();return !q||String(name||'').toLowerCase().includes(q.toLowerCase())||custKey(name).includes(custKey(q));}
 function cfVal(k){const e=document.getElementById('cf-'+k);return e?e.value.trim():'';}
 function custMatch(name,q){return !q||custKey(name).includes(custKey(q));}
+function fillCities(){const d=document.getElementById('dlCity'); if(d)d.innerHTML=uniq(Object.values(allCustomers()).map(c=>c.city).concat(DB.orders.map(o=>o.city)).filter(Boolean).map(x=>String(x).trim()))
+  .sort((a,b)=>a.localeCompare(b)).filter((v,i,a)=>i===0||v.toLowerCase()!==a[i-1].toLowerCase()).map(v=>`<option value="${escH(v)}">`).join('');}
 function fillAllCust(){const d=document.getElementById('dlAllCust');if(d)d.innerHTML=customerNames().map(v=>`<option value="${escH(v)}">`).join('');}
 function txt(id){const e=document.getElementById(id);return e?(e.value||'').trim().toLowerCase():'';}
 function inRange(d,from,to){if(from&&d<from)return false;if(to&&d>to)return false;return true;}
@@ -2716,7 +2758,7 @@ function woSheetHTML(o){
       <table><thead><tr><th style="text-align:left">Material</th><th style="text-align:left">Sizes / details entered</th><th style="text-align:center">Recommended</th><th style="text-align:center">Actual</th><th style="text-align:center">Contingent</th><th style="text-align:center">Metric</th></tr></thead><tbody>
       ${(it.lines||[]).map(l=>`<tr><td style="text-align:left">${escH(l.name)}</td>
         <td style="text-align:left;white-space:nowrap">${lineDetailHTML(l)}</td>
-        <td style="text-align:center">${fmt(l.recommended,3)}</td>
+        <td style="text-align:center">${fmt(l.recommended,3)}<span class="u">${escH(l.unit||'')}</span></td>
         <td style="text-align:center">${l.entered?fmt(l.actual,3):'—'}</td>
         <td style="text-align:center">${l.contingent==null?'—':(l.contingent>0?'+':'')+fmt(l.contingent,3)}</td>
         <td style="text-align:center">${l.unit}</td></tr>`).join('')}
@@ -2933,8 +2975,9 @@ function resetData(){if(confirm("Clear ALL data?\n\nThis permanently deletes eve
   DB=sampleDB();save();go('dash');alert("All data cleared. Numbering restarts at 050901 (work orders), 141001 (block cutting), 200801 (quilting).");}}
 
 /* ============================ MODAL ============================ */
-function openModal(html){document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').style.display='flex';}
-function closeModal(){document.getElementById('modal').style.display='none';}
+function openModal(html){document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').style.display='flex';document.documentElement.classList.add('mOpen');
+  if(typeof labelTables==='function')try{labelTables();}catch(e){}}
+function closeModal(){document.getElementById('modal').style.display='none';document.documentElement.classList.remove('mOpen');if(typeof acClose==='function')acClose();}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 
 /* ============================ BLOCK CUTTING ============================ */
@@ -4119,12 +4162,13 @@ function custKey(n){return String(n||'').toLowerCase().replace(/\b(m\/s|ms|mr|mr
 function allCustomers(){
   const m={};
   const add=(name,info,at)=>{const k=custKey(name); if(!k)return;
-    const c=m[k]||(m[k]={name:String(name).trim(),n:0,city:'',phone:'',addr:'',gstin:'',at:''});
-    c.n++; ['city','phone','addr','gstin'].forEach(f=>{if(info[f]&&(!c[f]||(at||'')>=c.at))c[f]=String(info[f]).trim();});
+    const c=m[k]||(m[k]={name:String(name).trim(),n:0,city:'',phone:'',addr:'',gstin:'',agent:'',at:'',fat:{}});
+    c.n++; ['city','phone','addr','gstin','agent'].forEach(f=>{if(info[f]&&(!c[f]||(at||'')>=(c.fat[f]||''))){c[f]=String(info[f]).trim();c.fat[f]=at||'';}});
     if((at||'')>=c.at)c.at=at||c.at;};
-  DB.orders.forEach(o=>{if(!o.forStock)add(o.cust,{city:o.city},o.createdAt||o.date);});
-  (DB.dispatches||[]).forEach(d=>add(d.cust,{city:d.city,phone:d.phone,addr:d.address},d.createdAt||d.date));
-  (DB.salesOrders||[]).forEach(so=>so.cust&&add(so.cust.name,{city:so.cust.city,phone:so.cust.phone,addr:so.cust.addr,gstin:so.cust.gstin},so.createdAt));
+  DB.orders.forEach(o=>{if(!o.forStock)add(o.cust,{city:o.city,agent:o.agent},o.createdAt||o.date);});
+  (DB.dispatches||[]).forEach(d=>add(d.cust,{city:d.city,phone:d.phone,addr:d.address,agent:d.agent},d.createdAt||d.date));
+  (DB.salesOrders||[]).forEach(so=>so.cust&&add(so.cust.name,{city:so.cust.city,phone:so.cust.phone,addr:so.cust.addr,gstin:so.cust.gstin,agent:so.createdBy},so.createdAt));
+  (DB.quotations||[]).forEach(q=>q.cust&&add(q.cust.name,{city:q.cust.city,phone:q.cust.phone,addr:q.cust.addr,agent:q.createdBy},q.createdAt));
   return m;
 }
 function customerNames(){return Object.values(allCustomers()).map(c=>c.name).sort((a,b)=>a.localeCompare(b));}
@@ -4419,7 +4463,7 @@ function renderSOForm(){
         <div class="sof-f"><label>Customer name</label><input id="soCustName" value="${escH(s.cust.name)}" list="soCustDL" autocomplete="off" oninput="SOF.cust.name=this.value;soFillCust(this.value)" onchange="soSnapCust()">
           <datalist id="soCustDL">${customerNames().map(c=>`<option value="${escH(c)}">`).join('')}</datalist></div>
         <div class="sof-f"><label>Phone</label><input id="soPh" inputmode="tel" value="${escH(s.cust.phone)}" oninput="SOF.cust.phone=this.value"></div>
-        <div class="sof-f"><label>City</label><input id="soCity" value="${escH(s.cust.city)}" oninput="SOF.cust.city=this.value"></div>
+        <div class="sof-f"><label>City</label><input id="soCity" list="dlCity" onfocus="fillCities()" value="${escH(s.cust.city)}" oninput="SOF.cust.city=this.value"></div>
         <div class="sof-f span3"><label>Address</label><input id="soAddr" value="${escH(s.cust.addr)}" oninput="SOF.cust.addr=this.value"></div>
         <div class="sof-f"><label>Transportation</label><div class="sof-pair"><select onchange="SOF.transport.mode=this.value;renderSOForm()">${Object.entries(TRANSPORT).map(([k,l])=>`<option value="${k}" ${tr.mode===k?'selected':''}>${l}</option>`).join('')}</select>
           ${tr.mode==='extra'?`<input type="number" min="0" placeholder="₹ amount" value="${escH(tr.charge)}" oninput="SOF.transport.charge=this.value;soRefreshTotals()">`:''}</div></div>
@@ -4443,6 +4487,8 @@ function renderSOForm(){
   soRefreshTotals(); soFillCust(s.cust.name,true);
 }
 function soFillCust(name,quiet){if(!SOF)return;
+  if(AC_PICKED&&!quiet){const c=custFind(name); if(c){['phone','city','addr'].forEach(k=>{if(c[k])SOF.cust[k]=c[k];});
+    document.getElementById('soPh').value=SOF.cust.phone||'';document.getElementById('soCity').value=SOF.cust.city||'';document.getElementById('soAddr').value=SOF.cust.addr||'';}}
   const h=document.getElementById('soCustHint'), c=custFind(name);
   if(h){const sim=c?[]:custSimilar(name);
     h.innerHTML=c?`✓ Existing customer`:sim.length?`Similar: ${sim.slice(0,3).map(n=>`<a href="#" onclick="soPickCust(${escH(JSON.stringify(n))});return false">${escH(n)}</a>`).join(', ')}`:'';
@@ -4450,7 +4496,7 @@ function soFillCust(name,quiet){if(!SOF)return;
   if(!c||quiet)return;
   ['phone','city','addr'].forEach(k=>{if(!SOF.cust[k]&&c[k])SOF.cust[k]=c[k];});
   document.getElementById('soPh').value=SOF.cust.phone||'';document.getElementById('soCity').value=SOF.cust.city||'';document.getElementById('soAddr').value=SOF.cust.addr||'';}
-function soSnapCust(){if(!SOF)return;const c=custFind(SOF.cust.name); if(c&&c.name!==SOF.cust.name){SOF.cust.name=c.name;document.getElementById('soCustName').value=c.name;}}
+function soSnapCust(){if(!SOF)return;const c=custFind(SOF.cust.name); if(c&&c.name!==SOF.cust.name){SOF.cust.name=c.name;document.getElementById('soCustName').value=c.name;} if(AC_PICKED)soFillCust(SOF.cust.name);}
 function soPickCust(n){SOF.cust.name=n;document.getElementById('soCustName').value=n;soFillCust(n);}
 function soItemHTML(it,i){
   const c=soItemCalc(it), cu=it.type==='custom', pl=cu?null:plById(it.plId);
@@ -4596,7 +4642,8 @@ function woSOLinesFor(name){
 function renderWOSOPanel(){const box=document.getElementById('woSOPanel'); if(box)box.innerHTML='';}
 function woCustPicked(){
   const c=custFind(val('woCust'));
-  if(c){document.getElementById('woCust').value=c.name; const ci=document.getElementById('woCity'); if(!ci.value&&c.city)ci.value=c.city;}
+  if(c){document.getElementById('woCust').value=c.name; const ci=document.getElementById('woCity'), ag=document.getElementById('woAgent');
+    if(c.city&&(AC_PICKED||!ci.value))ci.value=c.city; if(ag&&c.agent&&(AC_PICKED||!ag.value))ag.value=c.agent;}
 }
 function woAddFromSO(){}
 
@@ -5301,6 +5348,49 @@ function invParent(d){const ps=invSlips(d); if(ps.length<=1)return ps[0]||null;
     lines:ps.flatMap(p=>(p.lines||[]).map(l=>({...l,psNo:p.no}))),woNums:uniq(ps.flatMap(p=>p.woNums||[])),fromStock:ps.some(p=>p.fromStock)};}
 function companyName(){return (DB.settings&&DB.settings.companyName)||'Napcat & Orthonap';}
 
+
+/* ==================== Suggestion list for typed fields (1 Dec 2026) ====================
+   Every <input list="…"> gets our own dropdown: suggestions after 2 letters (short lists like brands show at once),
+   tap or ↑/↓ + Enter to pick. Picking fires the field's normal input + change handlers (AC_PICKED is true meanwhile). */
+let AC_PICKED=false;
+const AC={el:null,box:null,rows:[],sel:-1};
+function acBox(){if(!AC.box){AC.box=document.createElement('div');AC.box.id='acBox';document.body.appendChild(AC.box);
+  AC.box.addEventListener('pointerdown',e=>{e.preventDefault();const r=e.target.closest('[data-i]'); if(r)acPick(+r.dataset.i);});} return AC.box;}
+function acOptions(inp){const dl=document.getElementById(inp.dataset.ac); if(!dl)return [];
+  return [...dl.querySelectorAll('option')].map(o=>({v:o.value,l:(o.label&&o.label!==o.value?o.label:(o.textContent||'').trim()!==o.value?(o.textContent||'').trim():'')})).filter(o=>o.v);}
+function acOpen(inp,typed){
+  AC.el=inp; const all=acOptions(inp), q=inp.value.trim().toLowerCase(), short=all.length<=15;
+  if(!all.length||(q.length<(short?0:2))||(!typed&&!short&&q.length<2))return acClose();
+  const hit=o=>(o.v+' '+o.l).toLowerCase();
+  let rows=q?all.filter(o=>hit(o).includes(q)):all;
+  rows.sort((a,b)=>{const sa=a.v.toLowerCase().startsWith(q)?0:hit(a).split(/[\s,·]+/).some(w=>w.startsWith(q))?1:2, sb=b.v.toLowerCase().startsWith(q)?0:hit(b).split(/[\s,·]+/).some(w=>w.startsWith(q))?1:2; return sa-sb;});
+  if(rows.length===1&&rows[0].v.toLowerCase()===q)return acClose();
+  AC.rows=rows.slice(0,40); AC.sel=-1;
+  if(!AC.rows.length)return acClose();
+  const b=acBox(), em=t=>{const e=escH(t); if(!q)return e; const i=t.toLowerCase().indexOf(q); return i<0?e:escH(t.slice(0,i))+'<b>'+escH(t.slice(i,i+q.length))+'</b>'+escH(t.slice(i+q.length));};
+  b.innerHTML=AC.rows.map((o,i)=>`<div class="acRow" data-i="${i}"><span>${em(o.v)}</span>${o.l?`<small>${escH(o.l)}</small>`:''}</div>`).join('');
+  acPlace(); b.style.display='block';
+}
+function acPlace(){if(!AC.el||!AC.box)return; const r=AC.el.getBoundingClientRect(), vh=window.innerHeight, below=vh-r.bottom;
+  const b=AC.box; b.style.left=Math.max(6,r.left)+'px'; b.style.width=Math.min(Math.max(r.width,220),window.innerWidth-12)+'px';
+  if(below<180&&r.top>below){b.style.top='';b.style.bottom=(vh-r.top+4)+'px';b.style.maxHeight=Math.min(260,r.top-10)+'px';}
+  else{b.style.bottom='';b.style.top=(r.bottom+4)+'px';b.style.maxHeight=Math.min(260,below-10)+'px';}}
+function acClose(){if(AC.box)AC.box.style.display='none'; AC.rows=[]; AC.sel=-1;}
+function acPick(i){const o=AC.rows[i], inp=AC.el; if(!o||!inp)return; acClose();
+  inp.value=o.v; AC.quiet=true; inp.dispatchEvent(new Event('input',{bubbles:true})); AC.quiet=false;
+  AC_PICKED=true; try{inp.dispatchEvent(new Event('change',{bubbles:true}));}finally{AC_PICKED=false;}}
+document.addEventListener('focusin',e=>{const i=e.target; if(!(i instanceof HTMLInputElement))return;
+  const id=i.getAttribute('list'); if(id){i.dataset.ac=id; i.removeAttribute('list'); i.setAttribute('autocomplete','off');}
+  if(i.dataset.ac)setTimeout(()=>{if(document.activeElement===i)acOpen(i,false);},0);});
+document.addEventListener('input',e=>{const i=e.target; if(AC.quiet||!(i instanceof HTMLInputElement)||!i.dataset.ac)return; acOpen(i,true);});
+document.addEventListener('keydown',e=>{if(!AC.box||AC.box.style.display!=='block'||e.target!==AC.el)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); AC.sel=(AC.sel+(e.key==='ArrowDown'?1:-1)+AC.rows.length)%AC.rows.length;
+    AC.box.querySelectorAll('.acRow').forEach((r,k)=>r.classList.toggle('on',k===AC.sel)); const on=AC.box.querySelector('.acRow.on'); if(on)on.scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'&&AC.sel>=0){e.preventDefault();e.stopPropagation();acPick(AC.sel);} else if(e.key==='Escape')acClose();},true);
+document.addEventListener('focusout',e=>{if(e.target===AC.el)setTimeout(()=>{if(document.activeElement!==AC.el)acClose();},120);});
+window.addEventListener('resize',()=>{if(AC.box&&AC.box.style.display==='block')acPlace();});
+document.addEventListener('scroll',e=>{if(AC.box&&AC.box.style.display==='block'&&!AC.box.contains(e.target))acPlace();},true);
+
 /* ==================== QUOTATIONS (29 Nov 2026) ====================
    Same form as a sales order (DB.quotations, table "quotations", numbers NC/QUO/0522/NNN from DB.quoSeq — never reused).
    No admin approval. "Valid till" = number of days; once that date has passed the quotation is deleted automatically.
@@ -5603,7 +5693,7 @@ function renderUnprocessed(){
         <td>${dmy(o.date)}</td><td><b class="${picked?'woHi':''}">${escH(o.num)}</b>${!plNothingYet(o)&&!st?' <span class="tag">part packed</span>':''}</td>
         <td class="ell" title="${escH(st?'':o.cust||'')}">${st?(o.cust&&o.cust!=='STOCK'?escH(o.cust)+' <span class="tag">🏬 stock</span>':'<span class="muted">— stock —</span>'):escH(o.cust||'-')}</td>
         <td class="ell" title="${escH(vs.map(v=>`${v.brand} ${v.model} ×${v.q}`).join('\n'))}"><span class="vcount">${vs.length}</span>${escH(woVariantText(o))}</td>
-        <td><span class="tpill tp-${t}">${WO_TYPE_LBL[t]}</span></td><td class="ell">${escH(woTypeNo(o))}</td>
+        <td><span class="tpill tp-${t}">${WO_TYPE_LBL[t]}</span></td><td class="ell">${woTypeNo(o)==='—'?'':escH(woTypeNo(o))}</td>
         <td class="num">${isSales()?'':st?`<button class="btn sm keep" title="Record finished pieces — they go to the Stock tab" onclick='stockReadyModal(${id})'>🏬 Ready → stock</button>`
           :`<button class="btn sm keep packbtn" ${sel?'disabled':''} onclick='psModal(null,${id})'>📦 Pack</button>`}</td>
         <td class="num"><span class="moreWrap"><button class="ibtn moreBtn" title="More" onclick="toggleMore(this,event)">⋯</button><div class="moreMenu">${menu}</div></span></td></tr>`;}).join('')+`</tbody></table>`
@@ -5722,7 +5812,7 @@ function psModal(id,woId,preset){
         <div class="sof-f" id="psSOBox"></div>
         <div class="sof-f"><label>Customer name</label><input id="psCust" value="${escH(d.cust||'')}" list="dlPsCust" autocomplete="off" oninput="renderPSLines()" onchange="psCustPicked()"><datalist id="dlPsCust">${customerNames().map(c=>`<option value="${escH(c)}">`).join('')}</datalist></div>
         <div class="sof-f"><label>Phone</label><input id="psPhone" value="${escH(d.phone||'')}"></div>
-        <div class="sof-f"><label>City</label><input id="psCity" value="${escH(d.city||'')}"></div>
+        <div class="sof-f"><label>City</label><input id="psCity" list="dlCity" onfocus="fillCities()" value="${escH(d.city||'')}"></div>
         <div class="sof-f span3"><label>Address</label><input id="psAddr" value="${escH(d.address||'')}"></div>
       </div>
       <div class="psf-box"><div class="psf-bt">Transport details</div><div class="psf-g">
@@ -5788,7 +5878,7 @@ function psSetSOLine(i,k){const l=PSL[i]; if(k===''){delete l.soId;delete l.soLi
 function psLinesForWO(o,ex){const its=woItems(o);
   const ls=its.map((it,k)=>({woId:o.id,it:k,qty:woItemRemaining(o,k,ex)})).filter(l=>l.qty>0);
   return ls.length?ls:[{woId:o.id,it:0,qty:1}];}
-function psCustPicked(){const c=custFind(val('psCust')); if(c){const set=(i,v)=>{const e=document.getElementById(i); if(e&&!e.value&&v)e.value=v;}; document.getElementById('psCust').value=c.name; set('psCity',c.city); set('psPhone',c.phone); set('psAddr',c.addr);} renderPSLines();}
+function psCustPicked(){const c=custFind(val('psCust')); if(c){const set=(i,v)=>{const e=document.getElementById(i); if(e&&v&&(AC_PICKED||!e.value))e.value=v;}; set('psAgent',c.agent); document.getElementById('psCust').value=c.name; set('psCity',c.city); set('psPhone',c.phone); set('psAddr',c.addr);} renderPSLines();}
 function psAddLine(num){const o=DB.orders.find(x=>String(x.num).toLowerCase()===String(num).trim().toLowerCase());
   if(!o)return; if(o.forStock){alert('This is a stock work order — pack it from the Stock tab.');return;} if(PSL.some(l=>l.woId===o.id))return;
   psLinesForWO(o,PSCTX.id).forEach(l=>PSL.push(psLineFromWO(o,l.it,l.qty)));
@@ -5844,8 +5934,8 @@ function psSlipHTML(p,copy){
   const kv=(l,v)=>`<div class="pk"><span class="pkl">${l}</span><span class="pkv">${v||'—'}</span></div>`;
   const rows=(p.lines||[]).map((l,i)=>{const w=woById(l.woId)||{}, g=k=>l[k]!=null?l[k]:(w[k]!=null?w[k]:'-'), c=t?t.L[i]:null;
     const ad=(l.addons||[]).map(a=>`+ ${escH(a.desc)} ${rs0(a.amount)}/pc`).join(' · ');
-    return `<tr><td class="n">${i+1}</td><td>${escH(l.woNum||w.num||'-')}${internal&&l.fromStock?' <span class="pill low">🏬 stock</span>':''}</td><td><b>${escH(g('brand'))} ${escH(g('model'))}</b>${pr&&ad?`<div class="psad">${ad}</div>`:''}</td>
-      <td class="n">${g('L')} × ${g('W')} × ${g('H')}</td>${pr?`<td class="r">${+l.mrp?rs0(l.mrp):'—'}</td><td class="r">${+l.mrp?fmt(l.discPct||0,2)+'%':'—'}</td>`:''}<td class="n"><b>${l.qty}</b></td>${pr?`<td class="r">${+l.mrp?rs(c.net):'—'}</td>`:''}</tr>`;}).join('');
+    return `<tr><td class="n">${i+1}</td><td class="mhide">${escH(l.woNum||w.num||'-')}${internal&&l.fromStock?' <span class="pill low">🏬 stock</span>':''}</td><td><b>${escH(g('brand'))} ${escH(g('model'))}</b>${pr&&ad?`<div class="psad">${ad}</div>`:''}</td>
+      <td class="n">${g('L')} × ${g('W')} × ${g('H')}</td>${pr?`<td class="r mhide">${+l.mrp?rs0(l.mrp):'—'}</td><td class="r mhide">${+l.mrp?fmt(l.discPct||0,2)+'%':'—'}</td>`:''}<td class="n"><b>${l.qty}</b></td>${pr?`<td class="r">${+l.mrp?rs(c.net):'—'}</td>`:''}</tr>`;}).join('');
   const sr=(l,v,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="r">${v}</td></tr>`;
   const sum=pr?`<table class="pssum">${sr('Total amount',rs(t.net),'b')}${t.dealer?sr(`(−) Special dealer disc${t.dealerPct!=null?' '+fmt(t.dealerPct,2)+' %':''}`,'− '+rs(t.dealer)):''}
       ${t.addons?sr('(+) Add on charges',rs(t.addons)):''}${(p.acc||[]).map(e=>sr(`(+) ${escH(e.desc)} <span class="tag">${fmt(e.share,0)}% of ${rs0(e.total)}</span>`,rs(e.amount))).join('')}
@@ -5858,8 +5948,8 @@ function psSlipHTML(p,copy){
       <div class="pk span2"><span class="pkl">Customer details</span><span class="pkv">${escH([p.address,p.city].filter(Boolean).join(', ')||'—')}${p.phone?' · ☎ '+escH(p.phone):''}</span></div></div>
     <div class="ps2box"><div class="ps2bt">Transport details</div><div class="ps2g">${kv('Vehicle No',escH(p.vehicle))}${kv('Transport name',escH(p.transporter))}${kv('Driver No',escH(p.driver))}${kv('LR / Docket No',escH(p.lr))}</div></div>
     <div class="ps2bt c">Product details</div>
-    <table class="ps2tab"><thead><tr><th class="n" style="width:28px">#</th><th style="width:80px">WO #</th><th>Product name</th><th class="n">Size</th>${pr?'<th class="r">MRP</th><th class="r">Discount</th>':''}<th class="n">Qty</th>${pr?'<th class="r">Amount</th>':''}</tr></thead>
-      <tbody>${rows}<tr class="tot"><td></td><td></td><td>Total</td><td></td>${pr?'<td></td><td></td>':''}<td class="n">${tot}</td>${pr?`<td class="r">${rs(t.net)}</td>`:''}</tr></tbody></table>
+    <table class="ps2tab"><thead><tr><th class="n" style="width:28px">#</th><th class="mhide" style="width:80px">WO #</th><th>Product name</th><th class="n">Size</th>${pr?'<th class="r mhide">MRP</th><th class="r mhide">Discount</th>':''}<th class="n">Qty</th>${pr?'<th class="r">Amount</th>':''}</tr></thead>
+      <tbody>${rows}<tr class="tot"><td></td><td class="mhide"></td><td>Total</td><td></td>${pr?'<td class="mhide"></td><td class="mhide"></td>':''}<td class="n">${tot}</td>${pr?`<td class="r">${rs(t.net)}</td>`:''}</tr></tbody></table>
     ${sum}
     ${p.remarks?`<div class="ps2rem"><b>Remarks:</b> ${escH(p.remarks)}</div>`:''}
     <div class="pss"><span>Packed by: ${escH(p.by||'')}</span><span>Driver signature</span><span>Received in good condition</span></div>
