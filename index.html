@@ -2485,11 +2485,33 @@ function formToOrder(){
   return {errors,o};
 }
 function val(id){return document.getElementById(id).value.trim();}
+/* A product added with "＋ Add another product" in a work order that already carries a sales order (e.g. one SO line split into
+   two sections) has no SO link of its own, so its packing slip had no price. On save, such a product is linked to the matching
+   open line of the same customer's approved SO (same model, breadth, height and length group), if enough pieces are still pending. */
+function woAutoLinkSO(o,exId){
+  const its=o.items||[], ck=custKey(o.cust);
+  const onWO=uniq(its.filter(i=>i.soId).map(i=>i.soId));
+  if(!onWO.length&&o.woType!=='so'&&WO_TYPE!=='so')return [];
+  const sos=uniq(onWO.concat((DB.salesOrders||[]).filter(s=>s.status==='approved'&&custKey(s.cust&&s.cust.name)===ck).map(s=>s.id))).map(soById).filter(s=>s&&s.status==='approved');
+  const out=[];
+  its.forEach((it,k)=>{ if(it.soId||it.custom&&!it.model)return;
+    for(const s of sos){ let done=false;
+      (s.items||[]).forEach((ln,j)=>{ if(done)return;
+        const name=ln.type==='custom'?'':ln.model;
+        if(!name||normName(name)!==normName(it.model)||+ln.W!==+it.W||+ln.H!==+it.H||calcLen(ln.L)!==calcLen(it.L))return;
+        let used=0; DB.orders.forEach(x=>{if(x.id===exId)return; woItems(x).forEach(w=>{if(w.soId===s.id&&+w.soLine===j)used+=+w.Q||0;});});
+        its.forEach(w=>{if(w!==it&&w.soId===s.id&&+w.soLine===j)used+=+w.Q||0;});
+        slips().forEach(p=>(p.lines||[]).forEach(l=>{if(l.fromStock&&l.soId===s.id&&+l.soLine===j)used+=+l.qty||0;}));
+        if((+ln.qty||0)-used>=(+it.Q||0)){it.soId=s.id;it.soLine=j;it.soNo=s.no;done=true;out.push(`Product ${k+1} → ${s.no} item ${j+1}`);}});
+      if(done)break;}});
+  return out;
+}
 function saveWO(){
   const {errors,o}=formToOrder();
   if(errors.length){alert("Fix these before saving:\n\n"+errors.join("\n"));return;}
   if(o.forStock&&o.items.some(i=>i.soId)){alert('A stock work order can\'t carry sales-order items. Remove those items.');return;}
   if(!editingWO&&WO_TYPE==='so'&&!o.items.some(i=>i.soId)){alert('Pick at least one sales order line and click Confirm.');return;}
+  const autoLinked=o.forStock?[]:woAutoLinkSO(o,editingWO);
   if(!o.forStock){
   if(!o.cust){alert("Enter a customer name.");document.getElementById('woCust').focus();return;}
   { const c=custConfirm(o.cust); if(c==null){document.getElementById('woCust').focus();return;} o.cust=c; document.getElementById('woCust').value=c; }
@@ -2506,14 +2528,14 @@ function saveWO(){
     if(ex.forStock&&!o.forStock&&woReady(ex)>0){alert('Pieces of this stock work order are already in stock, so it can\'t be changed to a customer order.');return;}
     ['soId','soNo','soLine','productId','custLayers'].forEach(k=>delete ex[k]);
     Object.assign(ex,o); logEdit(ex);
-    save();toast("Work order "+ex.num+" updated"+(o.items.length>1?` — ${o.items.length} products`:''));editingWO=null;
+    save();toast("Work order "+ex.num+" updated"+(o.items.length>1?` — ${o.items.length} products`:'')+(autoLinked.length?" · linked to sales order: "+autoLinked.join(", "):""),null,autoLinked.length?5000:undefined);editingWO=null;
     resetWOForm(); showWO('all'); return;
   } else {
     if(DB.orders.length>=2000){alert("Storage limit of 2000 work orders reached. Export & archive older ones.");return;}
     o.id=uid();o.num=woRef(DB.woSeq);o.date=today();o.createdAt=new Date().toISOString();o.createdBy=CURRENT_USER?CURRENT_USER.name:'';
     o.woType=WO_TYPE||(o.forStock?'stock':o.items.some(i=>i.soId)?'so':o.items.some(i=>i.custom)?'custom':'simple');
     DB.orders.push(o);DB.woSeq++;
-    save();toast("Work order "+o.num+" created"+(o.items.length>1?` — ${o.items.length} products`:'')+(o.soNo?" for sales order "+o.soNo:""));
+    save();toast("Work order "+o.num+" created"+(o.items.length>1?` — ${o.items.length} products`:'')+(o.soNo?" for sales order "+o.soNo:"")+(autoLinked.length?" · linked to sales order: "+autoLinked.join(", "):""),null,autoLinked.length?5000:undefined);
   }
   resetWOForm(); window.scrollTo({top:0,behavior:'smooth'});
 }
